@@ -137,6 +137,7 @@ function softDrop() {
 }
 
 function lockPiece() {
+  if (gameOver) return;
   merge();
   clearLines();
   spawn();
@@ -258,6 +259,9 @@ function loop(ts) {
     }
   }
   draw();
+  // endGame() puede haberse llamado durante este frame (vía spawn):
+  // no reprogramar el loop o el juego sigue generando piezas.
+  if (gameOver) return;
   animId = requestAnimationFrame(loop);
 }
 
