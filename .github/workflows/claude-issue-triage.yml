@@ -68,6 +68,13 @@ jobs:
             - **Información faltante**: preguntas para quien reportó, si el issue es ambiguo
               (por ejemplo pasos para reproducir, navegador, etc.). Omite la sección si no aplica.
 
+            Formato: el comentario debe estar escrito en Markdown compatible con GitHub (GitHub Flavored
+            Markdown): usa encabezados (`##`), listas con `-`, **negritas**, `código en línea` y bloques de
+            código con triple acento grave indicando el lenguaje (```js), y enlaces o referencias
+            `archivo:línea` en formato legible. Evita HTML innecesario. Si pasas el texto con `--body`,
+            asegúrate de que los saltos de línea se conserven (por ejemplo usando `$'...'` o un heredoc)
+            para que el Markdown se renderice correctamente.
+
             Reglas: no modifiques archivos del repositorio, no abras PRs, no cierres el issue.
             Si no estás seguro de algo, dilo explícitamente en lugar de inventar.
           claude_args: |
