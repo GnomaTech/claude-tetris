@@ -309,3 +309,130 @@ kbd {
   font-size: 11px;
   color: var(--muted);
 }
+
+
+/* ---- Records y pantalla de inicio ---- */
+.start-screen {
+  z-index: 2;
+  background: var(--bg);
+}
+
+.start-title {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 8px;
+  color: var(--accent);
+}
+
+.records-heading {
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.records-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.records-box.hidden,
+.records-new.hidden {
+  display: none;
+}
+
+.records-table {
+  border-collapse: collapse;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  color: var(--text);
+  margin: 0 auto;
+}
+
+.records-table td {
+  padding: 3px 10px;
+  text-align: left;
+}
+
+.records-table td:nth-child(3),
+.records-table td:nth-child(4) {
+  text-align: right;
+}
+
+.records-table tr.records-highlight {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.records-empty,
+.records-stats {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.records-new {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.records-new-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+.records-new-row {
+  display: flex;
+  gap: 8px;
+}
+
+#records-name {
+  width: 140px;
+  padding: 6px 8px;
+  font-size: 14px;
+  background: var(--board-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  user-select: text;
+}
+
+#start-btn,
+#records-save {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  border-radius: 6px;
+  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+#start-btn:hover,
+#records-save:hover {
+  background: var(--accent-hover);
+}
+
+.records-reset {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.records-reset:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
