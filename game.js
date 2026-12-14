@@ -277,6 +277,7 @@ function loop(ts) {
 }
 
 function init() {
+  if (pendingRecord) saveNewRecord(); // no perder un récord al reiniciar sin guardar
   board = createBoard();
   score = 0;
   lines = 0;
@@ -497,7 +498,7 @@ recordsName.addEventListener('keydown', e => {
 }));
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'Enter' && !started && !e.repeat) {
+  if (e.code === 'Enter' && !started && !e.repeat && e.target.tagName !== 'BUTTON') {
     e.preventDefault();
     startGame();
   }
