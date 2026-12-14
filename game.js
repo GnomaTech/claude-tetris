@@ -172,16 +172,164 @@ function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+// ==== Skins ====
+// Cada skin: name, colors (alineado con PIECES, índice 0 = null) y drawBlock(context, px, py, size, color, alpha)
+
+// Aclara (amt > 0) u oscurece (amt < 0) un color #rrggbb
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = v => Math.max(0, Math.min(255, Math.round(amt >= 0 ? v + (255 - v) * amt : v * (1 + amt))));
+  return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
+}
+
+// Rectángulo redondeado con arcTo
+function roundRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+const SKINS = {
+  retro: {
+    name: 'Retro',
+    colors: COLORS,
+    drawBlock(context, px, py, size, color, alpha) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      // highlight
+      context.fillStyle = cssVar('--block-highlight');
+      context.fillRect(px + 1, py + 1, size - 2, 4);
+      context.globalAlpha = 1;
+    },
+  },
+  neon: {
+    name: 'Neon',
+    colors: [
+      null,
+      '#00f0ff', // I
+      '#ffee00', // O
+      '#d500f9', // T
+      '#39ff14', // S
+      '#ff1744', // Z
+      '#2979ff', // J
+      '#ff9100', // L
+      '#e0e0e0', // Tuerca
+    ],
+    drawBlock(context, px, py, size, color, alpha) {
+      context.save();
+      context.globalAlpha = alpha;
+      context.shadowColor = color;
+      context.shadowBlur = 14;
+      context.fillStyle = color;
+      context.globalAlpha = alpha * 0.25; // relleno tenue
+      context.fillRect(px + 3, py + 3, size - 6, size - 6);
+      context.globalAlpha = alpha;
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.strokeRect(px + 3, py + 3, size - 6, size - 6);
+      context.restore();
+    },
+  },
+  pastel: {
+    name: 'Pastel',
+    colors: [
+      null,
+      '#a8e6ef', // I
+      '#fff1b8', // O
+      '#d7b8f0', // T
+      '#b8e6c1', // S
+      '#f5b5b5', // Z
+      '#b5d3f5', // J
+      '#fcd4a8', // L
+      '#cfd8dc', // Tuerca
+    ],
+    drawBlock(context, px, py, size, color, alpha) {
+      const r = size / 5;
+      context.globalAlpha = alpha;
+      roundRectPath(context, px + 1.5, py + 1.5, size - 3, size - 3, r);
+      context.fillStyle = color;
+      context.fill();
+      context.strokeStyle = shade(color, -0.15);
+      context.lineWidth = 1.5;
+      context.stroke();
+      context.globalAlpha = 1;
+    },
+  },
+  pixel: {
+    name: 'Pixel art',
+    colors: [
+      null,
+      '#29b6f6', // I
+      '#fdd835', // O
+      '#ab47bc', // T
+      '#66bb6a', // S
+      '#ef5350', // Z
+      '#5c6bc0', // J
+      '#ff9800', // L
+      '#90a4ae', // Tuerca
+    ],
+    drawBlock(context, px, py, size, color, alpha) {
+      const x = px + 1, y = py + 1, s = size - 2;
+      const b = Math.max(2, Math.round(size / 12)); // grosor del bisel
+      const u = Math.max(2, Math.round(size / 10)); // tamaño del "píxel" de textura
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.fillRect(x, y, s, s);
+      // bisel oscuro abajo/derecha
+      context.fillStyle = shade(color, -0.35);
+      context.fillRect(x, y + s - b, s, b);
+      context.fillRect(x + s - b, y, b, s);
+      // bisel claro arriba/izquierda
+      context.fillStyle = shade(color, 0.5);
+      context.fillRect(x, y, s - b, b);
+      context.fillRect(x, y, b, s - b);
+      // damero de píxeles claros en el interior
+      context.fillStyle = shade(color, 0.25);
+      const lo = b + u, hi = s - b - u;
+      for (let j = lo, row = 0; j < hi; j += u, row++)
+        for (let i = lo + (row % 2) * u; i < hi; i += u * 2)
+          context.fillRect(x + i, y + j, Math.min(u, hi - i), Math.min(u, hi - j));
+      context.globalAlpha = 1;
+    },
+  },
+};
+
+let skin = SKINS.retro;
+const skinSelect = document.getElementById('skin-select');
+
+function applySkin(name) {
+  if (!Object.hasOwn(SKINS, name)) name = 'retro';
+  skin = SKINS[name];
+  document.documentElement.dataset.skin = name;
+  skinSelect.value = name;
+  try { localStorage.setItem('tetris.skin', name); } catch (e) {}
+  // El loop se detiene en pausa/game over: redibujar manualmente
+  if (current && next) { draw(); drawNext(); }
+}
+
+skinSelect.addEventListener('change', () => {
+  applySkin(skinSelect.value);
+  skinSelect.blur(); // evita que flechas/Espacio cambien el selector
+});
+
+// Si el select conserva el foco (p. ej. tras Esc), soltarlo antes de que las teclas de juego lo cambien
+document.addEventListener('keydown', e => {
+  if (document.activeElement === skinSelect && e.code !== 'Tab') skinSelect.blur();
+});
+
+let savedSkin = 'retro';
+try { savedSkin = localStorage.getItem('tetris.skin') || 'retro'; } catch (e) {}
+applySkin(savedSkin);
+// ==== Fin Skins ====
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
-  context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = cssVar('--block-highlight');
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  skin.drawBlock(context, x * size, y * size, size, skin.colors[colorIndex], alpha ?? 1);
 }
 
 function drawGrid() {

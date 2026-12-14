@@ -43,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Menú de pausa** (Reanudar, Reiniciar, Ver controles, Nivel inicial) y **Game Over** con opción de reinicio.
 - **Tabla de records local**: Top 5 con nombre del jugador, mejor combo y líneas máximas, guardados en `localStorage`. Se muestra en la pantalla de inicio (Jugar / `Enter`) y en el Game Over, con botón para resetear los records.
+- **Skins** seleccionables (Retro, Neon, Pastel, Pixel art) desde el selector de la esquina superior izquierda; se aplican al instante y la preferencia se guarda en `localStorage`.
 
 ---
 
