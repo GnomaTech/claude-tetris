@@ -112,8 +112,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = Math.max(gameStartLevel, Math.floor(lines / 10) + 1);
+    dropInterval = intervalForLevel(level);
     updateHUD();
   }
 }
@@ -234,6 +234,7 @@ function endGame() {
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  setPauseMenu(false);
   overlay.classList.remove('hidden');
 }
 
@@ -249,6 +250,7 @@ function togglePause() {
     overlayScore.textContent = '';
     overlay.classList.remove('hidden');
   }
+  setPauseMenu(paused);
 }
 
 function loop(ts) {
@@ -274,22 +276,30 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  gameStartLevel = startLevel; // el ajuste del menú no afecta a la partida en curso
+  level = gameStartLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = intervalForLevel(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  setPauseMenu(false);
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  // Tras reanudar, ignorar repeticiones de una tecla mantenida
+  if (e.repeat && ignoreRepeat) return;
+  if (!e.repeat) ignoreRepeat = false;
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat && e.target.tagName !== 'SELECT') togglePause();
+    return;
+  }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -332,5 +342,54 @@ let savedTheme = 'dark';
 try { if (localStorage.getItem('theme') === 'light') savedTheme = 'light'; } catch (e) {}
 document.documentElement.dataset.theme = savedTheme;
 themeToggle.textContent = savedTheme === 'light' ? '🌙 Oscuro' : '☀️ Claro';
+
+// ==== Menú de pausa ====
+const pauseMenu = document.getElementById('pause-menu');
+const pauseResumeBtn = document.getElementById('pause-resume');
+const pauseRestartBtn = document.getElementById('pause-restart');
+const pauseControlsBtn = document.getElementById('pause-controls-btn');
+const pauseControls = document.getElementById('pause-controls');
+const pauseLevelSel = document.getElementById('pause-level');
+
+function intervalForLevel(lvl) {
+  return Math.max(100, 1000 - (lvl - 1) * 90);
+}
+
+let ignoreRepeat = false;
+let gameStartLevel = 1;
+let startLevel = 1;
+try {
+  const saved = parseInt(localStorage.getItem('tetris.startLevel'), 10);
+  if (saved >= 1 && saved <= 10) startLevel = saved;
+} catch (e) {}
+pauseLevelSel.value = String(startLevel);
+
+// Muestra u oculta el menú de pausa dentro del overlay
+function setPauseMenu(on) {
+  const wasOn = overlay.classList.contains('is-paused');
+  overlay.classList.toggle('is-paused', on);
+  if (on) {
+    pauseLevelSel.value = String(startLevel);
+    pauseResumeBtn.focus();
+  } else {
+    pauseControls.classList.add('hidden');
+    pauseControlsBtn.setAttribute('aria-expanded', 'false');
+    if (wasOn) {
+      if (document.activeElement) document.activeElement.blur();
+      ignoreRepeat = true;
+    }
+  }
+}
+
+pauseResumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', init);
+pauseControlsBtn.addEventListener('click', () => {
+  const hidden = pauseControls.classList.toggle('hidden');
+  pauseControlsBtn.setAttribute('aria-expanded', String(!hidden));
+});
+pauseLevelSel.addEventListener('change', () => {
+  startLevel = parseInt(pauseLevelSel.value, 10) || 1;
+  try { localStorage.setItem('tetris.startLevel', String(startLevel)); } catch (e) {}
+});
 
 init();
