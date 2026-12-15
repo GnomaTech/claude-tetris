@@ -295,3 +295,118 @@ kbd {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* ---- Tabla de records ---- */
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  min-width: 240px;
+}
+
+.records.hidden,
+#name-form.hidden {
+  display: none;
+}
+
+#records-list {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+}
+
+#records-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+#records-list li.empty {
+  opacity: 0.5;
+}
+
+#records-list li.highlight {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+#records-extra {
+  list-style: none;
+  width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#records-extra li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+#records-extra li.highlight {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.name-row {
+  display: flex;
+  gap: 6px;
+}
+
+#name-input {
+  user-select: text;
+  width: 130px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--board-bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+#save-btn,
+#reset-records-btn {
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#save-btn {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+
+#reset-records-btn {
+  margin-top: 4px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+}
+
+#reset-records-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
