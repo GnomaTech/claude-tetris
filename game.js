@@ -28,6 +28,69 @@ const PIECES = [
   [[8,8,8],[8,0,8],[8,8,8]],                  // Tuerca (3x3 con hueco)
 ];
 
+// Cada skin define su paleta (alineada con PIECES, índice 0 = null) y su función de dibujo de bloque.
+const SKINS = {
+  retro: {
+    colors: COLORS,
+    draw(context, px, py, size, color) {
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      context.fillStyle = cssVar('--block-highlight');
+      context.fillRect(px + 1, py + 1, size - 2, 4);
+    },
+  },
+  neon: {
+    colors: [null, '#00f0ff', '#fff200', '#d400ff', '#00ff66', '#ff2255', '#2a6bff', '#ff8800', '#c8d6e5'],
+    draw(context, px, py, size, color) {
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.fillStyle = color + '33';
+      context.fillRect(px + 3, py + 3, size - 6, size - 6);
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.strokeRect(px + 3, py + 3, size - 6, size - 6);
+      context.shadowBlur = 0;
+      context.shadowColor = 'transparent';
+    },
+  },
+  pastel: {
+    colors: [null, '#a8e6ef', '#fff1b8', '#d9b8e6', '#bfe8c3', '#f4b8b8', '#bcd9f5', '#ffd9a8', '#d5dde2'],
+    draw(context, px, py, size, color) {
+      context.fillStyle = color;
+      context.beginPath();
+      context.roundRect(px + 1, py + 1, size - 2, size - 2, 8);
+      context.fill();
+      context.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      context.beginPath();
+      context.roundRect(px + 4, py + 4, size - 8, 5, 3);
+      context.fill();
+    },
+  },
+  pixel: {
+    colors: COLORS,
+    draw(context, px, py, size, color) {
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      // textura: cuadrícula de "píxeles" alternando claro/oscuro
+      const p = Math.max(2, Math.floor(size / 6));
+      for (let yy = 0; yy < size - 2; yy += p) {
+        for (let xx = 0; xx < size - 2; xx += p) {
+          if (((xx + yy) / p) % 2 === 0) continue;
+          context.fillStyle = 'rgba(0, 0, 0, 0.18)';
+          context.fillRect(px + 1 + xx, py + 1 + yy, Math.min(p, size - 2 - xx), Math.min(p, size - 2 - yy));
+        }
+      }
+      context.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      context.fillRect(px + 1, py + 1, size - 2, p);
+      context.fillRect(px + 1, py + 1, p, size - 2);
+      context.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      context.fillRect(px + 1, py + size - 1 - p, size - 2, p);
+      context.fillRect(px + size - 1 - p, py + 1, p, size - 2);
+    },
+  },
+};
+let skinName = 'retro';
+
 const NUT = 8;
 const NUT_CHANCE = 0.1; // probabilidad de que salga la tuerca (reto)
 
@@ -48,6 +111,8 @@ const pauseMenu = document.getElementById('pause-menu');
 const pauseMain = document.getElementById('pause-main');
 const pauseControls = document.getElementById('pause-controls');
 const startLevelSel = document.getElementById('start-level');
+
+const skinSelect = document.getElementById('skin-select');
 const themeToggle = document.getElementById('theme-toggle');
 
 let startLevel = 1;
@@ -178,13 +243,9 @@ function cssVar(name) {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const skin = SKINS[skinName];
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = cssVar('--block-highlight');
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  skin.draw(context, x * size, y * size, size, skin.colors[colorIndex]);
   context.globalAlpha = 1;
 }
 
@@ -346,6 +407,21 @@ document.getElementById('controls-btn').addEventListener('click', () => showPaus
 document.getElementById('controls-back-btn').addEventListener('click', () => showPauseView(false));
 startLevelSel.addEventListener('change', () => { startLevel = parseInt(startLevelSel.value, 10) || 1; });
 
+function applySkin(name) {
+  if (!SKINS[name]) name = 'retro';
+  skinName = name;
+  document.documentElement.dataset.skin = name;
+  skinSelect.value = name;
+  try { localStorage.setItem('skin', name); } catch (e) {}
+  // El loop se detiene en pausa/game over: redibujar manualmente
+  if (current && next) { draw(); drawNext(); }
+}
+
+skinSelect.addEventListener('change', () => {
+  applySkin(skinSelect.value);
+  skinSelect.blur(); // evita que las flechas cambien la skin mientras se juega
+});
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeToggle.textContent = theme === 'light' ? '🌙 Oscuro' : '☀️ Claro';
@@ -363,5 +439,12 @@ let savedTheme = 'dark';
 try { if (localStorage.getItem('theme') === 'light') savedTheme = 'light'; } catch (e) {}
 document.documentElement.dataset.theme = savedTheme;
 themeToggle.textContent = savedTheme === 'light' ? '🌙 Oscuro' : '☀️ Claro';
+
+let savedSkin = 'retro';
+try { savedSkin = localStorage.getItem('skin') || 'retro'; } catch (e) {}
+if (!SKINS[savedSkin]) savedSkin = 'retro';
+skinName = savedSkin;
+document.documentElement.dataset.skin = savedSkin;
+skinSelect.value = savedSkin;
 
 init();
