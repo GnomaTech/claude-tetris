@@ -40,6 +40,14 @@
           <canvas id="next-canvas" width="120" height="120"></canvas>
         </div>
 
+        <div class="panel-section records">
+          <span class="label">RECORDS</span>
+          <ol id="records-list" class="records-list"></ol>
+          <div class="records-extra">Mejor combo: <b id="best-combo">0</b></div>
+          <div class="records-extra">Máx. líneas: <b id="best-lines">0</b></div>
+          <button id="reset-records-btn" type="button" class="small-btn">Resetear records</button>
+        </div>
+
         <div class="panel-section controls">
           <span class="label">CONTROLS</span>
           <ul>
@@ -57,6 +65,12 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <form id="name-form" class="name-form hidden">
+          <span id="record-msg" class="record-msg"></span>
+          <input id="name-input" type="text" maxlength="12" placeholder="Tu nombre" autocomplete="off" />
+          <button type="submit" id="save-record-btn">Guardar</button>
+        </form>
+        <ol id="overlay-records" class="records-list"></ol>
         <button id="restart-btn">Reiniciar</button>
 
         <div id="pause-menu" class="pause-menu hidden">
