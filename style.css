@@ -38,6 +38,21 @@
   --block-highlight: rgba(255, 255, 255, 0.35);
 }
 
+/* ---- Skins ---- */
+:root[data-skin="neon"] {
+  --board-bg: #000;
+  --grid: #14141f;
+}
+
+:root[data-skin="neon"][data-theme="light"] {
+  --board-bg: #000;
+  --grid: #1a1a28;
+}
+
+:root[data-skin="pastel"] {
+  --grid: rgba(150, 150, 190, 0.12);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -409,4 +424,22 @@ kbd {
 #reset-records-btn:hover {
   color: var(--danger);
   border-color: var(--danger);
+}
+
+/* ---- Selector de skin ---- */
+#skin-select {
+  position: fixed;
+  top: 16px;
+  right: 130px;
+  background: var(--board-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#skin-select:hover {
+  border-color: var(--accent);
 }
