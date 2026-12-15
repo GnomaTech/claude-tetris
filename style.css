@@ -218,3 +218,33 @@ kbd {
 #theme-toggle:hover {
   border-color: var(--accent);
 }
+
+/* ---- Selector de skin ---- */
+#skin-select {
+  position: fixed;
+  top: 16px;
+  right: 130px;
+  background: var(--board-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Skin neon: fondo negro, acentos brillantes (sobrescribe tema claro/oscuro) */
+:root[data-skin="neon"], :root[data-skin="neon"][data-theme="light"] {
+  --bg: #000000;
+  --text: #d8f6ff;
+  --accent: #00f0ff;
+  --accent-hover: #7dfaff;
+  --accent-contrast: #000000;
+  --board-bg: #000000;
+  --label: #3fb8c4;
+  --muted: #7fb5bd;
+  --kbd-bg: #06141a;
+  --overlay-bg: rgba(0, 0, 0, 0.8);
+  --grid: #0b2a30;
+  --block-highlight: rgba(255, 255, 255, 0);
+}
